@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container profile">
+    <img id="profileImage" class="avatar-img" src="img/default.jpg" alt="Profile">
+    <h2 id="profileName">User</h2>
+    
+    <p>
+      Password: <span id="profilePassword">******</span>
+      <button id="togglePassBtn">Show</button>
+      <button id="copyPassBtn">Copy</button>
+    </p>
+    
+    <button onclick="goTo('chatlist.html')">Back to Chats</button>
+    <button onclick="logoutUser()">Logout</button>
+  </div>
+</body>
+<script src="script.js"></script>
+<script>
+  const logged = JSON.parse(sessionStorage.getItem("loggedUser"));
+  let isVisible = false;
+
+  if (logged) {
+    document.getElementById("profileName").textContent = logged.id;
+    const imgEl = document.getElementById("profileImage");
+    imgEl.src = logged.img;
+    imgEl.onerror = () => { imgEl.src = "img/default.jpg"; };
+
+    const passElement = document.getElementById("profilePassword");
+    const toggleBtn = document.getElementById("togglePassBtn");
+    const copyBtn = document.getElementById("copyPassBtn");
+
+    toggleBtn.addEventListener("click", () => {
+      if (isVisible) {
+        passElement.textContent = "******";
+        toggleBtn.textContent = "Show";
+        isVisible = false;
+      } else {
+        passElement.textContent = logged.password;
+        toggleBtn.textContent = "Hide";
+        isVisible = true;
+      }
+    });
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(logged.password).then(() => {
+        alert("Password copied!");
+      });
+    });
+  } else {
+    window.location.href = "login.html";
+  }
+</script>
+</html>

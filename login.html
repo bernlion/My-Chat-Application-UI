@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - ChatApp</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Login</h2>
+    <form onsubmit="return loginUser()">
+      <input type="text" id="username" placeholder="Enter Name (User ID)" required>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
+        <input type="password" id="password" placeholder="Enter Password (Number)" required>
+        <button type="button" id="togglePass">Show</button>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+    <p>Example: <b>User ID</b> = Bern, <b>Password</b> = 951323104015</p>
+    <p>Don't have an account? <a href="register.html">Register</a></p>
+  </div>
+</body>
+<script src="script.js"></script>
+<script>
+  // Auto-redirect if already logged in
+  document.addEventListener("DOMContentLoaded", () => {
+    const logged = sessionStorage.getItem("loggedUser");
+    if (logged) {
+      window.location.href = "chatlist.html";
+    }
+  });
+
+  // Toggle show/hide password
+  const passField = document.getElementById("password");
+  const toggleBtn = document.getElementById("togglePass");
+  toggleBtn.addEventListener("click", () => {
+    if (passField.type === "password") {
+      passField.type = "text";
+      toggleBtn.textContent = "Hide";
+    } else {
+      passField.type = "password";
+      toggleBtn.textContent = "Show";
+    }
+  });
+</script>
+</html>

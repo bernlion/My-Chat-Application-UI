@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chats - ChatApp</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h2>Chats</h2>
+    <a href="profile.html" class="profile-link">Profile</a>
+  </header>
+
+  <div class="chat-list" id="chatList"></div>
+</body>
+<script src="script.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const loggedUser = JSON.parse(sessionStorage.getItem("loggedUser"));
+    if (!loggedUser) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    const chatList = document.getElementById("chatList");
+    users.forEach(user => {
+      if (user.id === loggedUser.id) return;
+
+      const chatItem = document.createElement("div");
+      chatItem.classList.add("chat-item");
+      chatItem.onclick = () => openChat(user.id);
+
+      const avatar = document.createElement("img");
+      avatar.classList.add("avatar");
+      avatar.src = user.img;
+      avatar.alt = user.id.charAt(0);
+
+      const chatInfo = document.createElement("div");
+      chatInfo.classList.add("chat-info");
+
+      const name = document.createElement("h3");
+      name.textContent = user.id;
+
+      const message = document.createElement("p");
+      let lastMessage = "New message";
+
+      // ✅ Check both directions for latest message
+      const chatKeys = [
+        "chat_" + loggedUser.id + "_" + user.id,
+        "chat_" + user.id + "_" + loggedUser.id
+      ];
+
+      chatKeys.forEach(key => {
+        const encrypted = localStorage.getItem(key);
+        if (encrypted) {
+          try {
+            const decrypted = decrypt(encrypted, loggedUser.password);
+            const messages = JSON.parse(decrypted);
+            if (messages.length > 0) {
+              lastMessage = messages[messages.length - 1].text;
+            }
+          } catch (e) {
+            console.error("Failed to load messages for " + user.id, e);
+          }
+        }
+      });
+
+      message.textContent = lastMessage;
+
+      chatInfo.appendChild(name);
+      chatInfo.appendChild(message);
+      chatItem.appendChild(avatar);
+      chatItem.appendChild(chatInfo);
+
+      chatList.appendChild(chatItem);
+    });
+  });
+</script>
+</html>
